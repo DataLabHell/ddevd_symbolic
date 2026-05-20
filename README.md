@@ -1,7 +1,6 @@
 # ddevd_symbolic
 
-Symbolic verification of the asymptotic claims in Appendix C of the DDEVD paper
-(`mathematical_derivation/appendix.tex`, Section "Proof of Theorem (Stability)").
+Symbolic verification of the asymptotic claims in Appendix C of the DDEVD paper.
 
 It reproduces:
 
