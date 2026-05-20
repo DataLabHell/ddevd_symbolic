@@ -93,9 +93,12 @@ def compute_asymptotic_expansion(integrand, n, t, gamma, verbose=False, label=No
     if verbose:
         print(f"[{label or 'expansion'}] sqrt subst: {_time.perf_counter() - t0:.2f}s")
     t0 = _time.perf_counter()
-    final_norm = final_norm.simplify()
+    # `simplify` is overkill here — we only need exponents combined so
+    # n**(gamma/2) becomes sqrtn**gamma. `powsimp` is orders of magnitude
+    # cheaper on large rational sums than full simplify.
+    final_norm = sp.powsimp(final_norm, combine="exp", force=True)
     if verbose:
-        print(f"[{label or 'expansion'}] simplify: {_time.perf_counter() - t0:.2f}s")
+        print(f"[{label or 'expansion'}] powsimp: {_time.perf_counter() - t0:.2f}s")
     t0 = _time.perf_counter()
     final_norm = final_norm.subs(sqrtn, sqrt(n))
     if verbose:

@@ -104,20 +104,25 @@ def highest_n_power(expr, n, gamma=None, verbose=False, label=None):
                 except Exception:
                     pass
 
+    def _norm(e):
+        # Exponents are rationals in `gamma`; together+expand is much
+        # cheaper than full simplify and sufficient for ordering.
+        return sp.expand(sp.together(e))
+
     offset = common_g * gamma if gamma is not None else sp.S.Zero
     best, max_rel, real_max = [], None, -sp.oo
     t0 = time.perf_counter()
-    n_simplify = 0
+    n_norm = 0
     it = tqdm(data, desc=f"{label or 'collect'} compare",
               unit="term", leave=False) if verbose else data
     for term, e in it:
-        rel = (e - offset).simplify()
-        n_simplify += 1
+        rel = _norm(e - offset)
+        n_norm += 1
         if max_rel is None:
             best, max_rel, real_max = [term], rel, e
             continue
-        diff = (rel - max_rel).simplify()
-        n_simplify += 1
+        diff = _norm(rel - max_rel)
+        n_norm += 1
         try:
             if diff.is_zero:
                 best.append(term)
@@ -135,7 +140,7 @@ def highest_n_power(expr, n, gamma=None, verbose=False, label=None):
             pass
     if verbose:
         tqdm.write(f"{tag}exponent compare: {time.perf_counter() - t0:.2f}s "
-                   f"({n_simplify} simplify calls, {len(best)} winners, "
+                   f"({n_norm} normalize calls, {len(best)} winners, "
                    f"max power={real_max})")
 
     total = sum(best)
